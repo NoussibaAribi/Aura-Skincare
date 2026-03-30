@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>سلة المشتريات | Aura</title>
+    <link rel="stylesheet" href="css/style.css">
+    <script src="https://unpkg.com/lucide@latest"></script>
+ <script src="js/darkmode.js"></script> 
+    <style>
+        .cart-item { display: flex; align-items: center; justify-content: space-between; padding: 20px; border-bottom: 1px solid var(--border-color); }
+        .cart-item-info { display: flex; align-items: center; gap: 20px; flex: 1; }
+        .cart-item-img { width: 80px; height: 80px; object-fit: cover; border-radius: 8px; }
+        .cart-item-title { font-weight: 700; font-size: 18px; color: var(--text-main); }
+        .cart-item-price { color: var(--primary-color); font-weight: bold; }
+        .qty-control { display: flex; align-items: center; gap: 15px; background: #f5f5f5; padding: 5px 15px; border-radius: 20px; }
+        .qty-btn { cursor: pointer; color: var(--text-main); font-size: 18px; }
+        
+        .checkout-box { background: var(--surface-color); padding: 30px; border-radius: 12px; box-shadow: var(--shadow-md); position: sticky; top: 100px; }
+        .summary-row { display: flex; justify-content: space-between; margin-bottom: 15px; font-size: 16px; }
+        .summary-total { display: flex; justify-content: space-between; margin-top: 20px; padding-top: 20px; border-top: 2px solid var(--border-color); font-size: 24px; font-weight: bold; color: var(--primary-color); }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="container navbar">
+            <div class="logo"><a href="index.html">أورا للتجميل</a></div>
+            <button class="mobile-menu-btn" id="mobile-menu-btn"><i data-lucide="menu"></i></button>
+            <nav class="nav-links" id="nav-links">
+                <a href="index.html">الرئيسية</a>
+                <a href="products.html">المنتجات</a>
+                <a href="companies.html">الشركات</a>
+                <a href="subscriptions.html">الاشتراكات</a>
+            </nav>
+            <div class="nav-icons">
+                <a href="favorites.html" class="icon-btn" title="المفضلة"><i data-lucide="heart"></i><span class="badge hidden" id="fav-badge">0</span></a>
+                <a href="cart.html" class="icon-btn" title="سلة المشتريات" style="color: var(--primary-color)"><i data-lucide="shopping-bag"></i><span class="badge hidden" id="cart-badge">0</span></a>
+                <div id="user-menu" style="display: flex; gap: 10px;"></div>
+            </div>
+        </div>
+    </header>
+
+    <div class="page-header" style="padding: 30px 0;">
+        <div class="container">
+            <h1>سلة المشتريات</h1>
+        </div>
+    </div>
+
+    <div class="container mb-4">
+        <div class="grid" style="grid-template-columns: 2fr 1fr; gap: 30px;" id="cart-container">
+            
+            <div class="glass-effect" style="padding: 0; overflow: hidden; height: fit-content;" id="cart-items">
+                <div class="loading">جاري التحميل...</div>
+            </div>
+            
+            <div>
+                <div class="checkout-box glass-effect">
+                    <h3 style="font-size: 20px; margin-bottom: 25px;">ملخص الطلب</h3>
+                    <div class="summary-row"><span>المجموع الفرعي</span><span id="subtotal">0 DZD</span></div>
+                    <div class="summary-row"><span>التوصيل</span><span>مجاني</span></div>
+                    <div class="summary-total"><span>الإجمالي</span><span id="total">0 DZD</span></div>
+                    
+                    <div id="guest-checkout-form" class="hidden mt-4" style="border-top: 1px solid var(--border-color); padding-top: 20px;">
+                        <p style="font-size: 14px; color: var(--text-muted); margin-bottom: 15px;">أنت تطلب كزائر. يرجى إدخال معلومات الشحن:</p>
+                        <div class="form-group"><input type="text" id="g-name" class="form-control" placeholder="الاسم الكامل" required></div>
+                        <div class="form-group"><input type="email" id="g-email" class="form-control" placeholder="البريد الإلكتروني" required></div>
+                        <div class="form-group"><input type="text" id="g-phone" class="form-control" placeholder="رقم الهاتف" required></div>
+                        <div class="form-group"><textarea id="g-address" class="form-control" rows="2" placeholder="تفاصيل العنوان (الولاية، البلدية...)" required></textarea></div>
+                    </div>
+                    
+                    <button class="btn btn-primary btn-block mt-4" onclick="processCheckout()" id="checkout-btn" disabled>إتمام الطلب المسبق</button>
+                    
+                    <div id="guest-login-prompt" class="text-center mt-4 hidden">
+                        <a href="login.html" style="color: var(--primary-color); font-size: 14px; text-decoration: underline;">أو سجيل الدخول لتسهيل الطلب</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/api.js"></script>
+    <script src="js/main.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', async () => {
+            await app.init();
+            
+            if(!app.user) {
+                document.getElementById('guest-checkout-form').classList.remove('hidden');
+                document.getElementById('guest-login-prompt').classList.remove('hidden');
+            }
+            
+            loadCart();
+        });
+        
+        async function loadCart() {
+            const res = await api.getCart(app.user ? app.user.id : null, app.guest_id);
+            const container = document.getElementById('cart-items');
+            
+            if (res.success) {
+                if(res.cart.length === 0) {
+                    container.innerHTML = '<div style="padding: 40px; text-align: center;">سلتك فارغة حالياً.<br><a href="products.html" class="btn btn-primary mt-4">تصفح المنتجات</a></div>';
+                    document.getElementById('checkout-btn').disabled = true;
+                    return;
+                }
+                
+                document.getElementById('checkout-btn').disabled = false;
+                
+                let total = 0;
+                container.innerHTML = res.cart.map(item => {
+                    const price = parseFloat(item.price);
+                    total += price * item.quantity;
+                    const fallbackImg = 'assets/images/placeholder.jpg';
+                    const img = item.image || fallbackImg;
+                    return `
+                        <div class="cart-item">
+                            <div class="cart-item-info">
+                                <img src="${img}" alt="${item.name}" class="cart-item-img">
+                                <div>
+                                    <h4 class="cart-item-title">${item.name}</h4>
+                                    <div class="cart-item-price">${price} DZD</div>
+                                </div>
+                            </div>
+                            <div style="display: flex; gap: 20px; align-items: center;">
+                                <div class="qty-control">
+                                    <div class="qty-btn" onclick="updateQty(${item.cart_id}, ${parseInt(item.quantity) - 1})">-</div>
+                                    <div style="font-weight: bold; width: 20px; text-align: center;">${item.quantity}</div>
+                                    <div class="qty-btn" onclick="updateQty(${item.cart_id}, ${parseInt(item.quantity) + 1})">+</div>
+                                </div>
+                                <button onclick="removeItem(${item.cart_id})" class="icon-btn text-error"><i data-lucide="trash-2"></i></button>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+                
+                document.getElementById('subtotal').textContent = total + ' DZD';
+                document.getElementById('total').textContent = total + ' DZD';
+                lucide.createIcons();
+            }
+        }
+        
+        async function updateQty(cartId, newQty) {
+            await api.updateCartQty(cartId, newQty);
+            loadCart();
+            app.updateBadges();
+        }
+        
+        async function removeItem(cartId) {
+            await api.removeFromCart(cartId);
+            loadCart();
+            app.updateBadges();
+        }
+        
+        async function processCheckout() {
+            let guestData = {};
+            if(!app.user) {
+                const name = document.getElementById('g-name').value;
+                const email = document.getElementById('g-email').value;
+                const phone = document.getElementById('g-phone').value;
+                const address = document.getElementById('g-address').value;
+                
+                if(!name || !email || !phone || !address) {
+                    alert('يرجى ملء جميع معلومات الشحن');
+                    return;
+                }
+                guestData = { name, email, phone, address };
+            }
+            
+            const btn = document.getElementById('checkout-btn');
+            btn.disabled = true;
+            btn.textContent = 'جاري الإرسال...';
+            
+            const res = await api.checkout(app.user ? app.user.id : null, app.guest_id, guestData);
+            if(res.success) {
+                alert(res.message);
+                app.updateBadges();
+                window.location.href = app.user ? 'profile.html' : 'index.html';
+            } else {
+                alert(res.message);
+                btn.disabled = false;
+                btn.textContent = 'إتمام الطلب المسبق';
+            }
+        }
+    </script>
+</body>
+</html>

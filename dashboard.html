@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>لوحة التحكم | Aura</title>
+    <link rel="stylesheet" href="css/style.css">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+ <script src="js/darkmode.js"></script> 
+    <style>
+        .stat-card { background: white; padding: 20px; border-radius: 12px; box-shadow: var(--shadow-sm); text-align: center; }
+        .stat-card h3 { color: var(--text-muted); font-size: 16px; margin-bottom: 10px; }
+        .stat-card .value { font-size: 32px; font-weight: bold; color: var(--primary-color); }
+        .receipt-list { background: white; border-radius: 12px; overflow: hidden; box-shadow: var(--shadow-sm); margin-bottom: 30px; }
+        .receipt-item { padding: 15px 20px; border-bottom: 1px solid var(--border-color); display: flex; justify-content: space-between; align-items: center; }
+        .receipt-item:last-child { border-bottom: none; }
+        .dashboard-section { padding: 30px; background: white; border-radius: 12px; box-shadow: var(--shadow-sm); margin-bottom: 30px; }
+        .dashboard-section h2 { font-size: 20px; margin-bottom: 20px; border-bottom: 2px solid var(--border-color); padding-bottom: 15px; color: var(--primary-color);}
+        table { width: 100%; border-collapse: collapse; }
+        th, td { padding: 12px 15px; text-align: right; border-bottom: 1px solid var(--border-color); }
+        th { font-weight: bold; color: var(--text-muted); background: #f9f9f9; }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="container navbar">
+            <div class="logo"><a href="index.html">أورا للتجميل</a></div>
+            <button class="mobile-menu-btn" id="mobile-menu-btn"><i data-lucide="menu"></i></button>
+            <nav class="nav-links" id="nav-links">
+                <a href="index.html">الرئيسية</a>
+                <a href="products.html">المنتجات</a>
+                <a href="companies.html">الشركات</a>
+                <a href="subscriptions.html">الاشتراكات</a>
+            </nav>
+            <div class="nav-icons">
+                <a href="favorites.html" class="icon-btn" title="المفضلة"><i data-lucide="heart"></i><span class="badge hidden" id="fav-badge">0</span></a>
+                <a href="cart.html" class="icon-btn" title="سلة المشتريات"><i data-lucide="shopping-bag"></i><span class="badge hidden" id="cart-badge">0</span></a>
+                <div id="user-menu" style="display: flex; gap: 10px;"></div>
+            </div>
+        </div>
+    </header>
+
+    <div class="page-header">
+        <div class="container">
+            <h1>لوحة التحكم</h1>
+            <p id="user-greeting" style="margin-top: 10px; opacity: 0.9;">مرحباً بك!</p>
+        </div>
+    </div>
+
+    <div class="container mb-4 mt-4">
+        
+        <!-- Expiry Alert for Members -->
+        <div id="expiry-alert" class="alert alert-error hidden mb-4 text-center">
+            <i data-lucide="alert-circle" style="vertical-align: middle; margin-left: 5px;"></i>
+            <strong>تنبيه:</strong> اشتراكك سينتهي قريباً. <a href="subscriptions.html" style="text-decoration: underline;">جدد الآن</a>
+        </div>
+        
+        <!-- Admin Stats -->
+        <div id="admin-stats" class="hidden mb-4">
+            <h2 class="section-title" style="text-align: right; font-size: 22px;">إحصائيات المنصة (المدير)</h2>
+            <div class="grid grid-4 mb-4">
+                <div class="stat-card"><h3>إجمالي الشركاء</h3><div class="value" id="stat-companies">0</div></div>
+                <div class="stat-card"><h3>إجمالي المنتجات</h3><div class="value" id="stat-products">0</div></div>
+                <div class="stat-card"><h3>مشتركو باقة برو</h3><div class="value" id="stat-pro-subs">0</div></div>
+                <div class="stat-card"><h3>إجمالي الاشتراكات</h3><div class="value" id="stat-all-subs">0</div></div>
+            </div>
+        </div>
+        
+        <!-- Worker / Admin Forms -->
+        <div id="worker-panel" class="hidden grid grid-2 gap-3 mb-4">
+            <div class="dashboard-section">
+                <h2>إضافة منتج جديد</h2>
+                <form id="form-product" onsubmit="handleAddProduct(event)">
+                    <div class="form-group"><label class="form-label">اسم المنتج</label><input type="text" id="p-name" class="form-control" required></div>
+                    <div class="grid grid-2">
+                        <div class="form-group"><label class="form-label">السعر (DZD)</label><input type="number" id="p-price" class="form-control" required></div>
+                        <div class="form-group"><label class="form-label">الفئة</label>
+                            <select id="p-cat" class="form-control">
+                                <option value="Skincare">العناية بالبشرة</option>
+                                <option value="Hair Care">العناية بالشعر</option>
+                                <option value="Makeup">مكياج</option>
+                                <option value="Perfumes">عطور</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="grid grid-2">
+                        <div class="form-group"><label class="form-label">الماركة / الشركة</label><input type="text" id="p-brand" class="form-control" required></div>
+                        <div class="form-group"><label class="form-label">صورة المنتج</label><input type="file" id="p-image" class="form-control" accept="image/*" style="padding: 9px 15px;"></div>
+                    </div>
+                    <div class="form-group"><label class="form-label">الوصف</label><textarea id="p-desc" class="form-control" rows="3"></textarea></div>
+                    <button type="submit" class="btn btn-primary btn-block">حفظ المنتج</button>
+                </form>
+            </div>
+            
+            <div class="dashboard-section">
+                <h2>إضافة شركة شريكة</h2>
+                <form id="form-company" onsubmit="handleAddCompany(event)">
+                    <div class="form-group"><label class="form-label">اسم الشركة</label><input type="text" id="c-name" class="form-control" required></div>
+                    <div class="form-group"><label class="form-label">وصف الشركة</label><textarea id="c-desc" class="form-control" rows="10"></textarea></div>
+                    <button type="submit" class="btn btn-primary btn-block">تعريف الشركة</button>
+                </form>
+            </div>
+            
+            <div class="dashboard-section" style="grid-column: 1/-1;">
+                <h2>قائمة المشتركين (صلاحيات الإدارة)</h2>
+                <div style="overflow-x: auto;">
+                    <table>
+                        <thead><tr><th>اسم المشترك</th><th>البريد</th><th>الباقة</th><th>النوع</th><th>الحالة</th><th>تاريخ الانتهاء</th></tr></thead>
+                        <tbody id="admin-subs-list"><tr><td colspan="6" class="text-center">جاري التحميل...</td></tr></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- User Receipts -->
+        <h2 class="section-title" style="text-align: right; font-size: 22px;">سجل المدفوعات والفواتير</h2>
+        <div class="receipt-list" id="receipts-list">
+            <div class="loading">جاري التحميل...</div>
+        </div>
+    </div>
+
+    <script src="js/api.js"></script>
+    <script src="js/main.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', async () => {
+            await app.init();
+            if (!app.user) {
+                window.location.href = 'login.html';
+                return;
+            }
+            
+            document.getElementById('user-greeting').textContent = `مرحباً، ${app.user.name} (${app.user.role === 'Admin' ? 'مدير' : app.user.role === 'Supervisor' ? 'عامل' : 'عضو'})`;
+            
+            // Checks expiry
+            const subRes = await api.getSubscription(app.user.id);
+            if (subRes.success && subRes.alert_expiry) {
+                document.getElementById('expiry-alert').classList.remove('hidden');
+                lucide.createIcons();
+            }
+            
+            if (app.user.role === 'Admin') {
+                document.getElementById('admin-stats').classList.remove('hidden');
+                loadAdminStats();
+            }
+            if (app.user.role === 'Admin' || app.user.role === 'Supervisor') {
+                document.getElementById('worker-panel').classList.remove('hidden');
+                loadAllSubscriptions();
+            }
+            
+            loadReceipts();
+        });
+
+        async function loadAdminStats() {
+            const res = await api.getStats(app.user.role);
+            if(res.success) {
+                document.getElementById('stat-companies').textContent = res.stats.companies;
+                document.getElementById('stat-products').textContent = res.stats.products;
+                document.getElementById('stat-pro-subs').textContent = res.stats.pro_subs;
+                document.getElementById('stat-all-subs').textContent = res.stats.active_subs;
+            }
+        }
+        
+        async function loadAllSubscriptions() {
+            const res = await api.getAllSubscriptions(app.user.id);
+            const list = document.getElementById('admin-subs-list');
+            if(res.success && res.subscriptions && res.subscriptions.length > 0) {
+                list.innerHTML = res.subscriptions.map(s => `
+                    <tr>
+                        <td>${s.user_name}</td>
+                        <td style="direction: ltr; text-align: right;">${s.user_email}</td>
+                        <td>${s.package}</td>
+                        <td>${s.type}</td>
+                        <td><span style="font-weight: bold; color: ${s.status === 'Active' ? 'var(--success-color)' : 'var(--error-color)'}">${s.status}</span></td>
+                        <td><span style="direction: ltr; display: inline-block;">${s.end_date}</span></td>
+                    </tr>
+                `).join('');
+            } else {
+                list.innerHTML = '<tr><td colspan="6" class="text-center">لا يوجد مشتركون</td></tr>';
+            }
+        }
+        
+        async function handleAddProduct(e) {
+            e.preventDefault();
+            const formData = new FormData();
+            formData.append('action', 'add');
+            formData.append('user_id', app.user.id);
+            formData.append('name', document.getElementById('p-name').value);
+            formData.append('price', document.getElementById('p-price').value);
+            formData.append('category', document.getElementById('p-cat').value);
+            formData.append('brand', document.getElementById('p-brand').value);
+            formData.append('description', document.getElementById('p-desc').value);
+            
+            const fileInput = document.getElementById('p-image');
+            if (fileInput.files.length > 0) {
+                formData.append('image', fileInput.files[0]);
+            }
+            
+            const res = await api.addProduct(formData);
+            alert(res.message);
+            if(res.success) {
+                e.target.reset();
+                if(app.user.role === 'Admin') loadAdminStats();
+            }
+        }
+        
+        async function handleAddCompany(e) {
+            e.preventDefault();
+            const res = await api.addCompany(
+                app.user.id,
+                document.getElementById('c-name').value,
+                document.getElementById('c-desc').value
+            );
+            alert(res.message);
+            if(res.success) {
+                e.target.reset();
+                if(app.user.role === 'Admin') loadAdminStats();
+            }
+        }
+        
+        async function loadReceipts() {
+            const res = await api.getReceipts(app.user.id);
+            const list = document.getElementById('receipts-list');
+            
+            if(res.success && res.receipts && res.receipts.length > 0) {
+                list.innerHTML = res.receipts.map(r => `
+                    <div class="receipt-item" id="receipt-${r.id}">
+                        <div>
+                            <strong>دفع: ${r.type}</strong>
+                            <div style="font-size: 13px; color: var(--text-muted); direction: ltr; text-align: right;">${r.date}</div>
+                        </div>
+                        <div style="font-weight: bold; color: var(--primary-color);">
+                            ${r.amount} DZD
+                        </div>
+                        <button class="btn btn-outline" style="padding: 5px 15px; font-size: 13px; display: flex; align-items: center; gap: 5px;" onclick="downloadPDF(${r.id}, '${app.user.name}', '${r.type}', '${r.amount}', '${r.date}')">
+                            <i data-lucide="download" style="width: 14px; height: 14px;"></i> تحميل كـ PDF
+                        </button>
+                    </div>
+                `).join('');
+                lucide.createIcons();
+            } else {
+                list.innerHTML = '<div style="padding: 20px; text-align: center; color: var(--text-muted);">لا يوجد سجل مدفوعات حالياً.</div>';
+            }
+        }
+        
+        function downloadPDF(id, userName, description, amount, date) {
+            const element = document.createElement('div');
+            element.style.padding = '40px';
+            element.style.direction = 'rtl';
+            element.style.fontFamily = 'Cairo, sans-serif';
+            element.style.background = '#FFFFFF';
+            element.style.color = '#4A3C31';
+            element.innerHTML = `
+                <h1 style="color: #D4A373; text-align: center; margin-bottom: 20px; border-bottom: 2px solid #E8E1DA; padding-bottom: 20px;">فاتورة أورا للتجميل (Aura Cosmetics)</h1>
+                <div style="font-size: 18px; line-height: 2;">
+                    <p><strong>رقم الفاتورة:</strong> INV-${id}</p>
+                    <p><strong>التاريخ:</strong> <span style="direction: ltr; display: inline-block;">${date}</span></p>
+                    <p><strong>اسم العميل:</strong> ${userName}</p>
+                    <p><strong>البيان:</strong> ${description}</p>
+                    <hr style="margin: 30px 0; border: none; border-top: 1px dashed #E8E1DA;">
+                    <h2 style="text-align: left; color: #D4A373;">المبلغ الإجمالي: <span style="direction: ltr; display: inline-block;">${amount} DZD</span></h2>
+                </div>
+                <p style="text-align: center; margin-top: 60px; color: #8E7F75; font-size: 14px;">شكرًا لتسوقكم معنا! جمالك يبدأ من هنا.</p>
+            `;
+            
+            const opt = {
+              margin:       10,
+              filename:     \`Aura_Receipt_\${id}.pdf\`,
+              image:        { type: 'jpeg', quality: 0.98 },
+              html2canvas:  { scale: 2 },
+              jsPDF:        { unit: 'mm', format: 'a4', orientation: 'portrait' }
+            };
+
+            html2pdf().set(opt).from(element).save();
+        }
+    </script>
+</body>
+</html>

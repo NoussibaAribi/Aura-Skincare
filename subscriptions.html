@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>الاشتراكات | Aura</title>
+    <link rel="stylesheet" href="css/style.css">
+    <script src="https://unpkg.com/lucide@latest"></script>
+ <script src="js/darkmode.js"></script> 
+</head>
+<body>
+    <header>
+        <div class="container navbar">
+            <div class="logo"><a href="index.html">أورا للتجميل</a></div>
+            <button class="mobile-menu-btn" id="mobile-menu-btn"><i data-lucide="menu"></i></button>
+            <nav class="nav-links" id="nav-links">
+                <a href="index.html">الرئيسية</a>
+                <a href="products.html">المنتجات</a>
+                <a href="companies.html">الشركات</a>
+                <a href="subscriptions.html" style="color: var(--primary-color);">الاشتراكات</a>
+            </nav>
+            <div class="nav-icons">
+                <a href="favorites.html" class="icon-btn" title="المفضلة"><i data-lucide="heart"></i><span class="badge hidden" id="fav-badge">0</span></a>
+                <a href="cart.html" class="icon-btn" title="سلة المشتريات"><i data-lucide="shopping-bag"></i><span class="badge hidden" id="cart-badge">0</span></a>
+                <div id="user-menu"></div>
+            </div>
+        </div>
+    </header>
+
+    <div class="page-header">
+        <div class="container">
+            <h1>باقات الاشتراك</h1>
+            <p style="margin-top: 10px; opacity: 0.9;">اختاري الباقة المناسبة لك واستمتعي بمميزات حصرية</p>
+        </div>
+    </div>
+
+    <div class="container mb-4">
+        <div id="current-sub-alert" class="alert alert-success hidden mb-4 text-center">
+            أنت مشترك حالياً في الباقة <strong id="current-sub-pkg"></strong> بحساب <strong id="current-sub-type"></strong>، تنتهي في <strong id="current-sub-end"></strong>.
+        </div>
+
+        <div class="grid grid-3" style="max-width: 1100px; margin: 0 auto;">
+            <!-- Basic -->
+            <div class="product-card text-center" style="padding: 40px 20px; border: 2px solid transparent; transition: border 0.3s;" id="card-basic">
+                <h3 style="font-size: 24px; color: var(--text-main); margin-bottom: 10px;">باقة بيسك</h3>
+                <div style="font-size: 36px; font-weight: 700; color: var(--primary-color); margin-bottom: 5px;">2,000 <span style="font-size: 16px;">DZD / شهر</span></div>
+                <p style="margin-bottom: 20px; color: var(--text-muted); font-size: 14px;">(20,000 دج سنوياً)</p>
+                <ul style="text-align: right; margin-bottom: 30px; display: inline-block; min-height: 120px;">
+                    <li style="margin-bottom: 10px;"><i data-lucide="check" style="color: var(--success-color); width: 18px; vertical-align: middle; margin-left: 5px;"></i> توصيل مجاني للطلبات فوق 5000 دج</li>
+                    <li style="margin-bottom: 10px;"><i data-lucide="check" style="color: var(--success-color); width: 18px; vertical-align: middle; margin-left: 5px;"></i> عينة مجانية مع كل طلب</li>
+                </ul>
+                <button class="btn btn-outline btn-block mb-2" onclick="subscribe('Monthly', 'Basic')">اشتراك شهري</button>
+                <button class="btn btn-primary btn-block" onclick="subscribe('Yearly', 'Basic')">اشتراك سنوي</button>
+            </div>
+            
+            <!-- Monthly Products -->
+            <div class="product-card text-center" style="padding: 40px 20px; border: 2px solid var(--primary-color); background: var(--secondary-color); position: relative; overflow: visible;" id="card-monthly">
+               <div style="position: absolute; top: -20px; left: 50%; transform: translateX(-50%); background: var(--primary-color); color: white; padding: 6px 20px; border-radius: 20px; font-size: 14px; font-weight: bold; white-space: nowrap; box-shadow: 0 4px 10px rgba(0,0,0,0.1); z-index: 10;">الأكثر شعبية</div>
+                <h3 style="font-size: 24px; color: var(--text-main); margin-bottom: 10px;">باقة منتجاتي</h3>
+                <div style="font-size: 36px; font-weight: 700; color: var(--primary-color); margin-bottom: 5px;">5,000 <span style="font-size: 16px;">DZD / شهر</span></div>
+                <p style="margin-bottom: 20px; color: var(--text-muted); font-size: 14px;">(50,000 دج سنوياً)</p>
+                <ul style="text-align: right; margin-bottom: 30px; display: inline-block; min-height: 120px;">
+                    <li style="margin-bottom: 10px;"><i data-lucide="check" style="color: var(--success-color); width: 18px; vertical-align: middle; margin-left: 5px;"></i> توصيل مجاني لجميع الطلبات</li>
+                    <li style="margin-bottom: 10px;"><i data-lucide="check" style="color: var(--success-color); width: 18px; vertical-align: middle; margin-left: 5px;"></i> باقة منتجات مفاجأة شهرياً</li>
+                    <li style="margin-bottom: 10px;"><i data-lucide="check" style="color: var(--success-color); width: 18px; vertical-align: middle; margin-left: 5px;"></i> خصم إضافي 10%</li>
+                </ul>
+                <button class="btn btn-outline btn-block mb-2" onclick="subscribe('Monthly', 'Monthly Products')">اشتراك شهري</button>
+                <button class="btn btn-primary btn-block" onclick="subscribe('Yearly', 'Monthly Products')">اشتراك سنوي</button>
+            </div>
+
+            <!-- Pro -->
+            <div class="product-card text-center" style="padding: 40px 20px; border: 2px solid #555; transition: border 0.3s;" id="card-pro">
+                <h3 style="font-size: 24px; color: var(--text-main); margin-bottom: 10px;">باقة برو</h3>
+                <div style="font-size: 36px; font-weight: 700; color: var(--text-main); margin-bottom: 5px;">8,000 <span style="font-size: 16px;">DZD / شهر</span></div>
+                <p style="margin-bottom: 20px; color: var(--text-muted); font-size: 14px;">(80,000 دج سنوياً)</p>
+                <ul style="text-align: right; margin-bottom: 30px; display: inline-block; min-height: 120px;">
+                    <li style="margin-bottom: 10px;"><i data-lucide="check" style="color: var(--success-color); width: 18px; vertical-align: middle; margin-left: 5px;"></i> كل ميزات الباقات السابقة</li>
+                    <li style="margin-bottom: 10px;"><i data-lucide="check" style="color: var(--success-color); width: 18px; vertical-align: middle; margin-left: 5px;"></i> منتجات مميزة (Brands VIP)</li>
+                    <li style="margin-bottom: 10px;"><i data-lucide="check" style="color: var(--success-color); width: 18px; vertical-align: middle; margin-left: 5px;"></i> توصيل فوري في نفس اليوم</li>
+                </ul>
+                <button class="btn btn-outline btn-block mb-2" onclick="subscribe('Monthly', 'Pro')" style="border-color: #555; color: #555">اشتراك شهري</button>
+                <button class="btn btn-primary btn-block" onclick="subscribe('Yearly', 'Pro')" style="background: #555; border: none">اشتراك سنوي</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/api.js"></script>
+    <script src="js/main.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', async () => {
+            await app.init();
+            checkSubscription();
+        });
+
+        async function checkSubscription() {
+            if (!app.user) return;
+            const res = await api.getSubscription(app.user.id);
+            if (res.success && res.subscription && res.subscription.status === 'Active') {
+                document.getElementById('current-sub-alert').classList.remove('hidden');
+                document.getElementById('current-sub-pkg').textContent = res.subscription.package;
+                document.getElementById('current-sub-type').textContent = res.subscription.type === 'Monthly' ? 'الشهري' : 'السنوي';
+                document.getElementById('current-sub-end').textContent = res.subscription.end_date;
+            }
+        }
+
+        async function subscribe(type, pkg) {
+            if (!app.user) {
+                window.location.href = 'login.html';
+                return;
+            }
+            if (!confirm(`هل أنت متأكد من الاشتراك في باقة ${pkg} بـ الدفع ${type === 'Monthly' ? 'الشهري' : 'السنوي'}؟\nسيلغي هذا اشتراكك الحالي إن وجد.`)) return;
+            
+            const res = await api.subscribe(app.user.id, type, pkg);
+            if (res.success) {
+                alert(res.message);
+                checkSubscription();
+            } else {
+                alert(res.message);
+            }
+        }
+    </script>
+</body>
+</html>
